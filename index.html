@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotak Masa Depan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #1a0f0a;
+      --parchment: #f5efe6;
+      --sepia: #c8a882;
+      --wax: #8b2e2e;
+      --wax-dark: #5c1e1e;
+      --fog: rgba(245, 239, 230, 0.06);
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--parchment);
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Atmospheric background */
+    .bg-texture {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 80%, rgba(139,46,46,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 20%, rgba(200,168,130,0.08) 0%, transparent 60%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, #1a0f0a 0%, #0d0705 100%);
+    }
+
+    /* Floating dust particles */
+    .particles {
+      position: fixed; inset: 0; z-index: 1; pointer-events: none;
+    }
+    .particle {
+      position: absolute;
+      width: 2px; height: 2px;
+      background: var(--sepia);
+      border-radius: 50%;
+      opacity: 0;
+      animation: float-up linear infinite;
+    }
+
+    @keyframes float-up {
+      0% { opacity: 0; transform: translateY(0) translateX(0); }
+      10% { opacity: 0.6; }
+      90% { opacity: 0.2; }
+      100% { opacity: 0; transform: translateY(-100vh) translateX(var(--drift)); }
+    }
+
+    .container {
+      position: relative; z-index: 10;
+      width: 100%; max-width: 420px;
+      padding: 2rem;
+      text-align: center;
+    }
+
+    /* Logo / Header */
+    .logo-wrap {
+      margin-bottom: 3rem;
+      animation: fade-in 1.2s ease forwards;
+    }
+
+    .wax-seal {
+      width: 72px; height: 72px;
+      background: radial-gradient(circle at 35% 35%, var(--wax), var(--wax-dark));
+      border-radius: 50%;
+      margin: 0 auto 1.5rem;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 4px 32px rgba(139,46,46,0.5), inset 0 -2px 8px rgba(0,0,0,0.4);
+      animation: seal-appear 1s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+      position: relative;
+    }
+    .wax-seal::after {
+      content: '';
+      position: absolute; inset: -4px;
+      border-radius: 50%;
+      border: 1px solid rgba(200,168,130,0.3);
+    }
+
+    @keyframes seal-appear {
+      from { transform: scale(0) rotate(-20deg); opacity: 0; }
+      to { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 300;
+      letter-spacing: 0.08em;
+      color: var(--parchment);
+      line-height: 1.2;
+    }
+    h1 em {
+      font-style: italic;
+      color: var(--sepia);
+      display: block;
+      font-size: 1rem;
+      letter-spacing: 0.2em;
+      margin-bottom: 0.4rem;
+      text-transform: uppercase;
+    }
+
+    .divider {
+      display: flex; align-items: center; gap: 1rem;
+      margin: 2rem 0 1.5rem;
+      opacity: 0.4;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--sepia));
+    }
+    .divider::after { background: linear-gradient(to left, transparent, var(--sepia)); }
+    .divider span { font-family: 'DM Mono', monospace; font-size: 0.6rem; letter-spacing: 0.15em; }
+
+    /* Auth card */
+    .auth-card {
+      background: rgba(245, 239, 230, 0.04);
+      border: 1px solid rgba(200,168,130,0.15);
+      border-radius: 2px;
+      padding: 2rem;
+      backdrop-filter: blur(8px);
+      animation: slide-up 0.8s ease 0.4s both;
+    }
+
+    @keyframes slide-up {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .tabs {
+      display: flex; gap: 0;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid rgba(200,168,130,0.2);
+    }
+    .tab-btn {
+      flex: 1; background: none; border: none; cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(245,239,230,0.4);
+      padding: 0.7rem;
+      transition: color 0.3s;
+      position: relative;
+    }
+    .tab-btn.active { color: var(--sepia); }
+    .tab-btn.active::after {
+      content: ''; position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 1px; background: var(--sepia);
+    }
+
+    .input-group { margin-bottom: 1rem; text-align: left; }
+    label {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(200,168,130,0.7);
+      margin-bottom: 0.4rem;
+    }
+    input[type="text"], input[type="email"], input[type="password"] {
+      width: 100%;
+      background: rgba(245,239,230,0.05);
+      border: 1px solid rgba(200,168,130,0.2);
+      border-radius: 2px;
+      padding: 0.65rem 0.8rem;
+      color: var(--parchment);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.3s;
+    }
+    input:focus { border-color: rgba(200,168,130,0.6); }
+    input::placeholder { color: rgba(245,239,230,0.2); font-style: italic; }
+
+    .btn-primary {
+      width: 100%;
+      background: linear-gradient(135deg, var(--wax), var(--wax-dark));
+      border: none; border-radius: 2px;
+      color: var(--parchment);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.85rem;
+      cursor: pointer;
+      margin-top: 0.5rem;
+      transition: opacity 0.3s, transform 0.2s;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .message {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.05em;
+      margin-top: 1rem; padding: 0.6rem;
+      border-radius: 2px;
+      text-align: center;
+    }
+    .message.error { background: rgba(139,46,46,0.2); color: #e8a0a0; border: 1px solid rgba(139,46,46,0.3); }
+    .message.success { background: rgba(130,168,130,0.2); color: #a0c8a0; border: 1px solid rgba(100,139,100,0.3); }
+
+    .footnote {
+      margin-top: 2rem;
+      font-size: 0.8rem;
+      font-style: italic;
+      color: rgba(200,168,130,0.4);
+      line-height: 1.6;
+      animation: fade-in 1s ease 1s both;
+    }
+
+    @keyframes fade-in {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    .form-section { display: none; }
+    .form-section.active { display: block; }
+
+    /* Loading spinner */
+    .spinner {
+      display: inline-block; width: 14px; height: 14px;
+      border: 2px solid rgba(245,239,230,0.3);
+      border-top-color: var(--parchment);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+<div class="bg-texture"></div>
+<div class="particles" id="particles"></div>
+
+<div class="container">
+  <div class="logo-wrap">
+    <div class="wax-seal">🕯️</div>
+    <h1>
+      <em>untuk kamu, di masa depan</em>
+      Kotak Masa Depan
+    </h1>
+  </div>
+
+  <div class="auth-card">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab('login')">Masuk</button>
+      <button class="tab-btn" onclick="switchTab('register')">Daftar</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="form-section active" id="form-login">
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="login-email" placeholder="surat@cinta.id" />
+      </div>
+      <div class="input-group">
+        <label>Kata Sandi</label>
+        <input type="password" id="login-pass" placeholder="••••••••" />
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Buka Kotak</button>
+      <div id="login-msg"></div>
+    </div>
+
+    <!-- REGISTER -->
+    <div class="form-section" id="form-register">
+      <div class="input-group">
+        <label>Nama Panggilanmu</label>
+        <input type="text" id="reg-name" placeholder="mis. Sayang, Adek, ..." />
+      </div>
+      <div class="input-group">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="surat@cinta.id" />
+      </div>
+      <div class="input-group">
+        <label>Kata Sandi</label>
+        <input type="password" id="reg-pass" placeholder="min. 6 karakter" />
+      </div>
+      <button class="btn-primary" onclick="doRegister()">Buat Akun</button>
+      <div id="reg-msg"></div>
+    </div>
+  </div>
+
+  <p class="footnote">
+    "Waktu yang paling indah adalah waktu yang kita simpan<br/>untuk orang yang kita sayangi."
+  </p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+  // sb sudah tersedia dari config.js
+  const supabase = sb;
+
+  // Check if already logged in
+  supabase.auth.getSession().then(({ data }) => {
+    if (data.session) window.location.href = 'app.html';
+  });
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', (i === 0) === (tab === 'login')));
+    document.getElementById('form-login').classList.toggle('active', tab === 'login');
+    document.getElementById('form-register').classList.toggle('active', tab === 'register');
+  }
+
+  function showMsg(id, msg, type) {
+    const el = document.getElementById(id);
+    el.innerHTML = `<div class="message ${type}">${msg}</div>`;
+  }
+
+  async function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pass = document.getElementById('login-pass').value;
+    if (!email || !pass) return showMsg('login-msg', 'Isi semua kolom dulu ya.', 'error');
+
+    const btn = document.querySelector('#form-login .btn-primary');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Membuka...';
+
+    const { error } = await supabase.auth.signInWithPassword({ email, password: pass });
+    if (error) {
+      showMsg('login-msg', 'Email atau kata sandi salah.', 'error');
+      btn.disabled = false; btn.textContent = 'Buka Kotak';
+    } else {
+      window.location.href = 'app.html';
+    }
+  }
+
+  async function doRegister() {
+    const name = document.getElementById('reg-name').value.trim();
+    const email = document.getElementById('reg-email').value.trim();
+    const pass = document.getElementById('reg-pass').value;
+    if (!name || !email || !pass) return showMsg('reg-msg', 'Isi semua kolom dulu ya.', 'error');
+    if (pass.length < 6) return showMsg('reg-msg', 'Kata sandi minimal 6 karakter.', 'error');
+
+    const btn = document.querySelector('#form-register .btn-primary');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Mendaftar...';
+
+    const { error } = await supabase.auth.signUp({
+      email, password: pass,
+      options: { data: { display_name: name } }
+    });
+
+    if (error) {
+      showMsg('reg-msg', error.message, 'error');
+      btn.disabled = false; btn.textContent = 'Buat Akun';
+    } else {
+      showMsg('reg-msg', '✓ Akun dibuat! Silakan masuk sekarang.', 'success');
+      btn.disabled = false; btn.textContent = 'Buat Akun';
+      setTimeout(() => switchTab('login'), 1500);
+    }
+  }
+
+  // Particles
+  const pc = document.getElementById('particles');
+  for (let i = 0; i < 24; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      bottom: ${Math.random() * 20}%;
+      --drift: ${(Math.random() - 0.5) * 60}px;
+      animation-duration: ${4 + Math.random() * 8}s;
+      animation-delay: ${Math.random() * 8}s;
+      width: ${1 + Math.random() * 2}px;
+      height: ${1 + Math.random() * 2}px;
+      opacity: ${0.2 + Math.random() * 0.5};
+    `;
+    pc.appendChild(p);
+  }
+
+  // Enter key support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Enter') {
+      if (document.getElementById('form-login').classList.contains('active')) doLogin();
+      else doRegister();
+    }
+  });
+</script>
+</body>
+</html>

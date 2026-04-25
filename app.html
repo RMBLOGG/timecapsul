@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kotak Masa Depan — Dasbor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --ink: #110b08;
+      --parchment: #f5efe6;
+      --sepia: #c8a882;
+      --sepia-dim: rgba(200,168,130,0.15);
+      --wax: #8b2e2e;
+      --wax-glow: rgba(139,46,46,0.3);
+      --card: rgba(245,239,230,0.04);
+      --border: rgba(200,168,130,0.18);
+    }
+    body {
+      background: var(--ink);
+      color: var(--parchment);
+      font-family: 'Cormorant Garamond', serif;
+      min-height: 100vh;
+    }
+    .bg-glow {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse 60% 40% at 10% 90%, rgba(139,46,46,0.12) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at 90% 10%, rgba(200,168,130,0.06) 0%, transparent 60%);
+    }
+
+    /* NAV */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(17,11,8,0.85);
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      padding: 0 2rem;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 56px;
+    }
+    .nav-brand {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 1rem; font-weight: 300; letter-spacing: 0.05em;
+    }
+    .nav-brand .seal { font-size: 1.2rem; }
+    .nav-right {
+      display: flex; align-items: center; gap: 1.2rem;
+    }
+    .nav-user {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.1em;
+      color: var(--sepia); text-transform: uppercase;
+    }
+    .btn-logout {
+      background: none; border: 1px solid var(--border);
+      color: rgba(245,239,230,0.5);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.35rem 0.8rem; border-radius: 2px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .btn-logout:hover { border-color: var(--sepia); color: var(--parchment); }
+
+    /* MAIN */
+    main {
+      position: relative; z-index: 1;
+      max-width: 900px; margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fade-down 0.7s ease both;
+    }
+    .page-header h2 {
+      font-size: 1.8rem; font-weight: 300;
+      letter-spacing: 0.05em;
+    }
+    .page-header p {
+      font-style: italic; color: rgba(200,168,130,0.6);
+      font-size: 0.95rem; margin-top: 0.4rem;
+    }
+
+    /* STATS ROW */
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 1rem; margin-bottom: 2.5rem;
+      animation: fade-up 0.7s ease 0.1s both;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1.2rem 1rem;
+      text-align: center;
+    }
+    .stat-num {
+      font-size: 2.2rem; font-weight: 300;
+      color: var(--sepia); line-height: 1;
+    }
+    .stat-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(200,168,130,0.5); margin-top: 0.3rem;
+    }
+
+    /* SECTIONS TOGGLE */
+    .section-tabs {
+      display: flex; gap: 0; margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border);
+      animation: fade-up 0.7s ease 0.15s both;
+    }
+    .sec-tab {
+      background: none; border: none; cursor: pointer;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(245,239,230,0.35);
+      padding: 0.8rem 1.5rem; position: relative;
+      transition: color 0.3s;
+    }
+    .sec-tab.active { color: var(--sepia); }
+    .sec-tab.active::after {
+      content: ''; position: absolute;
+      bottom: -1px; left: 0; right: 0;
+      height: 1px; background: var(--sepia);
+    }
+
+    .section { display: none; }
+    .section.active { display: block; }
+
+    /* COMPOSE FORM */
+    .compose-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 2rem;
+      animation: fade-up 0.5s ease both;
+    }
+    .compose-card h3 {
+      font-size: 1.3rem; font-weight: 300;
+      margin-bottom: 0.3rem;
+    }
+    .compose-card .subtitle {
+      font-size: 0.8rem; font-style: italic;
+      color: rgba(200,168,130,0.5); margin-bottom: 1.5rem;
+    }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .input-group { margin-bottom: 1.2rem; }
+    label {
+      display: block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+      color: rgba(200,168,130,0.7); margin-bottom: 0.4rem;
+    }
+    input[type="text"], input[type="date"], select, textarea {
+      width: 100%;
+      background: rgba(245,239,230,0.05);
+      border: 1px solid rgba(200,168,130,0.2);
+      border-radius: 2px;
+      padding: 0.65rem 0.8rem;
+      color: var(--parchment);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1rem; outline: none;
+      transition: border-color 0.3s;
+    }
+    input[type="date"] { color-scheme: dark; }
+    input:focus, select:focus, textarea:focus { border-color: rgba(200,168,130,0.6); }
+    select option { background: #1a0f0a; }
+    textarea { resize: vertical; min-height: 200px; line-height: 1.7; }
+    textarea::placeholder { font-style: italic; opacity: 0.3; }
+
+    .letter-preview-note {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.08em;
+      color: rgba(200,168,130,0.4);
+      margin-top: -0.8rem; margin-bottom: 1.2rem;
+    }
+
+    .date-hint {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      color: rgba(200,168,130,0.5); margin-top: 0.3rem;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--wax), #5c1e1e);
+      border: none; border-radius: 2px;
+      color: var(--parchment);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      padding: 0.9rem 2rem;
+      cursor: pointer; transition: opacity 0.3s, transform 0.2s;
+    }
+    .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    .msg {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem; margin-top: 1rem; padding: 0.6rem;
+      border-radius: 2px; text-align: center;
+    }
+    .msg.error { background: rgba(139,46,46,0.2); color: #e8a0a0; border: 1px solid rgba(139,46,46,0.3); }
+    .msg.success { background: rgba(130,168,130,0.2); color: #a0c8a0; border: 1px solid rgba(100,139,100,0.3); }
+
+    /* LETTERS LIST */
+    .letters-empty {
+      text-align: center; padding: 4rem 2rem;
+      color: rgba(200,168,130,0.35); font-style: italic;
+      font-size: 1.1rem;
+    }
+    .letters-empty .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+
+    .letters-grid {
+      display: grid; gap: 1rem;
+    }
+
+    .letter-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 1.5rem;
+      display: grid; grid-template-columns: 1fr auto;
+      gap: 1rem; align-items: center;
+      cursor: pointer;
+      transition: border-color 0.3s, background 0.3s;
+      position: relative; overflow: hidden;
+      animation: fade-up 0.4s ease both;
+    }
+    .letter-card:hover { border-color: rgba(200,168,130,0.4); background: rgba(245,239,230,0.06); }
+    .letter-card.sealed::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(to right, transparent, var(--wax), transparent);
+    }
+    .letter-card.opened::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(to right, transparent, #6b9966, transparent);
+    }
+
+    .letter-info h4 {
+      font-size: 1.1rem; font-weight: 400; margin-bottom: 0.2rem;
+    }
+    .letter-meta {
+      font-family: 'DM Mono', monospace; font-size: 0.62rem;
+      letter-spacing: 0.08em; color: rgba(200,168,130,0.5);
+      display: flex; gap: 1rem; flex-wrap: wrap;
+    }
+    .letter-from { color: rgba(245,239,230,0.4); }
+
+    .letter-status {
+      text-align: right;
+    }
+    .badge {
+      display: inline-block;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+      padding: 0.3rem 0.7rem; border-radius: 2px;
+      white-space: nowrap;
+    }
+    .badge.sealed {
+      background: rgba(139,46,46,0.2); color: #e8a0a0;
+      border: 1px solid rgba(139,46,46,0.3);
+    }
+    .badge.ready {
+      background: rgba(200,168,130,0.15); color: var(--sepia);
+      border: 1px solid rgba(200,168,130,0.3);
+    }
+    .badge.opened {
+      background: rgba(130,168,130,0.15); color: #a0c8a0;
+      border: 1px solid rgba(100,139,100,0.3);
+    }
+
+    .countdown-small {
+      font-family: 'DM Mono', monospace; font-size: 0.6rem;
+      color: rgba(200,168,130,0.4); margin-top: 0.3rem;
+    }
+
+    .filter-row {
+      display: flex; gap: 0.6rem; margin-bottom: 1.5rem; flex-wrap: wrap;
+    }
+    .filter-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: rgba(245,239,230,0.4);
+      font-family: 'DM Mono', monospace;
+      font-size: 0.6rem; letter-spacing: 0.1em; text-transform: uppercase;
+      padding: 0.4rem 0.9rem; border-radius: 2px;
+      cursor: pointer; transition: all 0.2s;
+    }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--sepia); color: var(--sepia); }
+
+    .spinner {
+      display: inline-block; width: 12px; height: 12px;
+      border: 2px solid rgba(245,239,230,0.3);
+      border-top-color: var(--parchment);
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle; margin-right: 6px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fade-down {
+      from { opacity: 0; transform: translateY(-12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .form-row { grid-template-columns: 1fr; }
+      .stats-row { grid-template-columns: 1fr 1fr 1fr; }
+      .stat-num { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<nav>
+  <div class="nav-brand">
+    <span class="seal">🕯️</span>
+    Kotak Masa Depan
+  </div>
+  <div class="nav-right">
+    <span class="nav-user" id="nav-name">—</span>
+    <button class="btn-logout" onclick="doLogout()">Keluar</button>
+  </div>
+</nav>
+
+<main>
+  <div class="page-header">
+    <h2>Selamat datang, <span id="greeting-name" style="color:var(--sepia);font-style:italic">—</span></h2>
+    <p>Tulis surat untuk masa depan, simpan, dan tunggu waktunya tiba.</p>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row" id="stats-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">—</div>
+      <div class="stat-label">Total Surat</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-sealed">—</div>
+      <div class="stat-label">Tersegel</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-opened">—</div>
+      <div class="stat-label">Terbuka</div>
+    </div>
+  </div>
+
+  <!-- SECTION TABS -->
+  <div class="section-tabs">
+    <button class="sec-tab active" onclick="showSection('tulis')">✍ Tulis Surat</button>
+    <button class="sec-tab" onclick="showSection('kotak')">📬 Kotakku</button>
+    <button class="sec-tab" onclick="showSection('dari-dia')">💌 Dari Dia</button>
+  </div>
+
+  <!-- TULIS SURAT -->
+  <div class="section active" id="section-tulis">
+    <div class="compose-card">
+      <h3>Tulis Surat Baru</h3>
+      <p class="subtitle">Surat ini akan terkunci sampai tanggal yang kamu tentukan.</p>
+
+      <div class="form-row">
+        <div class="input-group">
+          <label>Judul Surat</label>
+          <input type="text" id="c-title" placeholder="mis. Untuk kamu saat kita bertemu lagi…" />
+        </div>
+        <div class="input-group">
+          <label>Untuk Siapa</label>
+          <select id="c-for">
+            <option value="partner">Untuk Pasanganku</option>
+            <option value="self">Untuk Diriku Sendiri</option>
+            <option value="both">Untuk Kita Berdua</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="input-group">
+        <label>Tanggal Buka Surat</label>
+        <input type="date" id="c-date" />
+        <div class="date-hint" id="date-hint">Pilih tanggal kapan surat ini boleh dibuka.</div>
+      </div>
+
+      <div class="input-group">
+        <label>Isi Surat</label>
+        <textarea id="c-body" placeholder="Hei sayang,&#10;&#10;Aku nulis ini di saat kamu belum membacanya...&#10;&#10;Waktu terasa lambat tanpa kamu, tapi aku percaya..."></textarea>
+      </div>
+      <p class="letter-preview-note">✦ Surat ini terenkripsi dan hanya bisa dibuka setelah tanggal yang kamu tentukan.</p>
+
+      <button class="btn-primary" onclick="submitLetter()">Segel & Simpan Surat</button>
+      <div id="compose-msg"></div>
+    </div>
+  </div>
+
+  <!-- KOTAKKU -->
+  <div class="section" id="section-kotak">
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterLetters('all', this)">Semua</button>
+      <button class="filter-btn" onclick="filterLetters('sealed', this)">Tersegel</button>
+      <button class="filter-btn" onclick="filterLetters('ready', this)">Siap Dibuka</button>
+      <button class="filter-btn" onclick="filterLetters('opened', this)">Sudah Dibuka</button>
+    </div>
+    <div class="letters-grid" id="my-letters">
+      <div class="letters-empty"><div class="icon">📭</div>Memuat surat...</div>
+    </div>
+  </div>
+
+  <!-- DARI DIA -->
+  <div class="section" id="section-dari-dia">
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterPartnerLetters('all', this)">Semua</button>
+      <button class="filter-btn" onclick="filterPartnerLetters('ready', this)">Siap Dibuka</button>
+      <button class="filter-btn" onclick="filterPartnerLetters('opened', this)">Sudah Dibuka</button>
+    </div>
+    <div class="letters-grid" id="partner-letters">
+      <div class="letters-empty"><div class="icon">💌</div>Memuat surat dari dia...</div>
+    </div>
+  </div>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script>
+// sb sudah tersedia dari config.js
+
+let currentUser = null;
+let allMyLetters = [];
+let allPartnerLetters = [];
+
+// Auth check
+sb.auth.getSession().then(({ data }) => {
+  if (!data.session) { window.location.href = 'index.html'; return; }
+  currentUser = data.session.user;
+  const name = currentUser.user_metadata?.display_name || currentUser.email.split('@')[0];
+  document.getElementById('nav-name').textContent = name;
+  document.getElementById('greeting-name').textContent = name;
+  loadData();
+});
+
+// Set min date to tomorrow
+const tomorrow = new Date();
+tomorrow.setDate(tomorrow.getDate() + 1);
+document.getElementById('c-date').min = tomorrow.toISOString().split('T')[0];
+document.getElementById('c-date').addEventListener('change', updateDateHint);
+
+function updateDateHint() {
+  const val = document.getElementById('c-date').value;
+  if (!val) return;
+  const d = new Date(val);
+  const now = new Date();
+  const diff = Math.ceil((d - now) / (1000 * 60 * 60 * 24));
+  const hint = document.getElementById('date-hint');
+  if (diff <= 0) { hint.textContent = 'Tanggal harus di masa depan ya.'; hint.style.color = '#e8a0a0'; return; }
+  hint.style.color = '';
+  hint.textContent = `Surat akan bisa dibuka dalam ${diff} hari lagi (${d.toLocaleDateString('id-ID', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })})`;
+}
+
+function showSection(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('section-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+async function loadData() {
+  // Load my letters
+  const { data: mine } = await sb.from('letters')
+    .select('*')
+    .eq('author_id', currentUser.id)
+    .order('created_at', { ascending: false });
+
+  allMyLetters = mine || [];
+
+  // Load partner's letters (letters sent to me - partner_email = my email, or for_type = both)
+  const { data: theirs } = await sb.from('letters')
+    .select('*')
+    .neq('author_id', currentUser.id)
+    .or(`recipient_email.eq.${currentUser.email},for_type.eq.both`)
+    .order('created_at', { ascending: false });
+
+  allPartnerLetters = theirs || [];
+
+  // Update stats
+  const now = new Date();
+  const openable = allMyLetters.filter(l => new Date(l.open_date) <= now);
+  const opened = allMyLetters.filter(l => l.is_opened);
+  document.getElementById('stat-total').textContent = allMyLetters.length;
+  document.getElementById('stat-sealed').textContent = allMyLetters.length - opened.length;
+  document.getElementById('stat-opened').textContent = opened.length;
+
+  renderMyLetters(allMyLetters);
+  renderPartnerLetters(allPartnerLetters);
+}
+
+function getStatus(letter) {
+  const now = new Date();
+  if (letter.is_opened) return 'opened';
+  if (new Date(letter.open_date) <= now) return 'ready';
+  return 'sealed';
+}
+
+function timeUntil(dateStr) {
+  const d = new Date(dateStr);
+  const now = new Date();
+  const diff = d - now;
+  if (diff <= 0) return null;
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+  const months = Math.floor(days / 30);
+  const years = Math.floor(days / 365);
+  if (years > 0) return `${years} tahun ${Math.floor((days % 365) / 30)} bulan lagi`;
+  if (months > 0) return `${months} bulan ${days % 30} hari lagi`;
+  return `${days} hari lagi`;
+}
+
+function renderMyLetters(letters) {
+  const el = document.getElementById('my-letters');
+  if (!letters.length) {
+    el.innerHTML = '<div class="letters-empty"><div class="icon">📭</div>Belum ada surat. Tulis surat pertamamu!</div>';
+    return;
+  }
+  el.innerHTML = letters.map((l, i) => {
+    const status = getStatus(l);
+    const until = timeUntil(l.open_date);
+    const openDate = new Date(l.open_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    const forLabel = { partner: 'Untuk pasanganku', self: 'Untuk diriku', both: 'Untuk kita berdua' }[l.for_type] || l.for_type;
+    return `
+    <div class="letter-card ${status}" style="animation-delay:${i*0.06}s" onclick="openLetter('${l.id}', '${status}', false)">
+      <div class="letter-info">
+        <h4>${escHtml(l.title)}</h4>
+        <div class="letter-meta">
+          <span>${forLabel}</span>
+          <span>Buka: ${openDate}</span>
+        </div>
+        ${until ? `<div class="countdown-small">⏳ ${until}</div>` : ''}
+      </div>
+      <div class="letter-status">
+        <span class="badge ${status}">${status === 'sealed' ? '🔒 Tersegel' : status === 'ready' ? '✉️ Siap Dibuka' : '✓ Sudah Dibuka'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPartnerLetters(letters) {
+  const el = document.getElementById('partner-letters');
+  if (!letters.length) {
+    el.innerHTML = '<div class="letters-empty"><div class="icon">💌</div>Belum ada surat dari dia.</div>';
+    return;
+  }
+  const now = new Date();
+  el.innerHTML = letters.map((l, i) => {
+    const status = getStatus(l);
+    const until = timeUntil(l.open_date);
+    const openDate = new Date(l.open_date).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+    return `
+    <div class="letter-card ${status}" style="animation-delay:${i*0.06}s" onclick="openLetter('${l.id}', '${status}', true)">
+      <div class="letter-info">
+        <h4>${status === 'sealed' ? '??? (Masih Tersegel)' : escHtml(l.title)}</h4>
+        <div class="letter-meta">
+          <span class="letter-from">Dari dia</span>
+          <span>Buka: ${openDate}</span>
+        </div>
+        ${until ? `<div class="countdown-small">⏳ ${until}</div>` : ''}
+      </div>
+      <div class="letter-status">
+        <span class="badge ${status}">${status === 'sealed' ? '🔒 Tersegel' : status === 'ready' ? '✉️ Siap Dibuka' : '✓ Sudah Dibuka'}</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterLetters(type, btn) {
+  document.querySelectorAll('#section-kotak .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = type === 'all' ? allMyLetters : allMyLetters.filter(l => getStatus(l) === type);
+  renderMyLetters(filtered);
+}
+
+function filterPartnerLetters(type, btn) {
+  document.querySelectorAll('#section-dari-dia .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const now = new Date();
+  let filtered = allPartnerLetters;
+  if (type === 'ready') filtered = allPartnerLetters.filter(l => getStatus(l) === 'ready');
+  if (type === 'opened') filtered = allPartnerLetters.filter(l => getStatus(l) === 'opened');
+  renderPartnerLetters(filtered);
+}
+
+function openLetter(id, status, isPartner) {
+  if (status === 'sealed') {
+    alert('Surat ini masih tersegel. Sabar ya, tunggu waktunya tiba 🕯️');
+    return;
+  }
+  window.location.href = `open.html?id=${id}&partner=${isPartner}`;
+}
+
+async function submitLetter() {
+  const title = document.getElementById('c-title').value.trim();
+  const body = document.getElementById('c-body').value.trim();
+  const date = document.getElementById('c-date').value;
+  const forType = document.getElementById('c-for').value;
+
+  if (!title || !body || !date) {
+    showMsg('compose-msg', 'Lengkapi semua kolom dulu ya.', 'error'); return;
+  }
+  if (new Date(date) <= new Date()) {
+    showMsg('compose-msg', 'Tanggal harus di masa depan.', 'error'); return;
+  }
+
+  const btn = document.querySelector('#section-tulis .btn-primary');
+  btn.disabled = true; btn.innerHTML = '<span class="spinner"></span>Menyegel surat...';
+
+  const { error } = await sb.from('letters').insert({
+    author_id: currentUser.id,
+    author_email: currentUser.email,
+    author_name: currentUser.user_metadata?.display_name || currentUser.email.split('@')[0],
+    title,
+    body,
+    open_date: date,
+    for_type: forType,
+    is_opened: false
+  });
+
+  btn.disabled = false; btn.textContent = 'Segel & Simpan Surat';
+
+  if (error) {
+    showMsg('compose-msg', 'Gagal menyimpan: ' + error.message, 'error');
+  } else {
+    showMsg('compose-msg', '✓ Surat tersegel! Akan terbuka pada ' + new Date(date).toLocaleDateString('id-ID', { day:'numeric', month:'long', year:'numeric' }), 'success');
+    document.getElementById('c-title').value = '';
+    document.getElementById('c-body').value = '';
+    document.getElementById('c-date').value = '';
+    document.getElementById('date-hint').textContent = 'Pilih tanggal kapan surat ini boleh dibuka.';
+    loadData();
+  }
+}
+
+function showMsg(id, text, type) {
+  document.getElementById(id).innerHTML = `<div class="msg ${type}">${text}</div>`;
+  setTimeout(() => { const el = document.getElementById(id); if (el) el.innerHTML = ''; }, 6000);
+}
+
+function escHtml(str) {
+  const d = document.createElement('div'); d.textContent = str; return d.innerHTML;
+}
+
+async function doLogout() {
+  await sb.auth.signOut();
+  window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>
